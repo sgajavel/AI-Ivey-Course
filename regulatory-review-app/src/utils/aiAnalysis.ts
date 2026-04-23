@@ -179,7 +179,11 @@ OUTPUT FORMAT: Valid JSON only. No preamble, no markdown code fences, just the J
   }
 
   const data = await response.json() as { content: Array<{ text: string }> };
-  const content = data.content[0].text;
+  let content = data.content[0].text.trim();
+  // Strip markdown code fences if Claude wraps output despite instructions
+  if (content.startsWith('```')) {
+    content = content.replace(/^```(?:json)?\n?/, '').replace(/\n?```$/, '').trim();
+  }
   const analysis: AIAnalysisResult = JSON.parse(content);
   return analysis;
 }

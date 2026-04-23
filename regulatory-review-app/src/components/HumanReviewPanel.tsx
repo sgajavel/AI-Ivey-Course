@@ -45,7 +45,7 @@ export default function HumanReviewPanel({ analysis, onFinalize }: HumanReviewPa
     aiDecision !== undefined &&
     resolvedDecision !== aiDecision;
 
-  const canFinalize = resolvedDecision !== null;
+  const canFinalize = resolvedDecision !== null && (!isOverride || notes.trim().length > 0);
 
   function handleFinalize() {
     if (!resolvedDecision) return;
