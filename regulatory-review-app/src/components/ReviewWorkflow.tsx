@@ -25,14 +25,29 @@ export default function ReviewWorkflow({ onDecisionFinalized }: ReviewWorkflowPr
   useEffect(() => {
     if (!rule) return;
     let cancelled = false;
-    setAnalysis(null);
     setError(null);
+
+    // Check localStorage cache first
+    const cacheKey = `analysis_cache_${rule.id}`;
+    const cached = localStorage.getItem(cacheKey);
+    if (cached) {
+      try {
+        setAnalysis(JSON.parse(cached) as AIAnalysisResult);
+        setLoading(false);
+        return;
+      } catch {
+        localStorage.removeItem(cacheKey);
+      }
+    }
+
+    setAnalysis(null);
     setLoading(true);
 
     analyzeRule(rule.id, rule.ruleText, rule.insurerRationale, rule.category, rule.insurer, rule.dateSubmitted)
       .then((result) => {
         if (!cancelled) {
           setAnalysis(result);
+          localStorage.setItem(cacheKey, JSON.stringify(result));
           setLoading(false);
         }
       })
@@ -148,7 +163,7 @@ export default function ReviewWorkflow({ onDecisionFinalized }: ReviewWorkflowPr
           <h2 className="text-sm font-semibold text-gray-700 uppercase tracking-wide px-1 mb-3">
             AI Analysis
           </h2>
-          <AIAnalysisPanel analysis={analysis} loading={loading} error={error} />
+          <AIAnalysisPanel analysis={analysis} loading={loading} error={error} rule={rule} />
         </div>
 
         {/* RIGHT: Human Review */}

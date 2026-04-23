@@ -3,54 +3,51 @@ import {
   CheckCircle,
   XCircle,
   AlertTriangle,
-  ChevronDown,
-  ChevronUp,
   Loader2,
   AlertCircle,
   ClipboardList,
-  Flag
+  Download,
+  ChevronDown,
+  ChevronUp
 } from 'lucide-react';
-import type { AIAnalysisResult, CriterionAssessment } from '../utils/aiAnalysis';
+import type { AIAnalysisResult } from '../utils/aiAnalysis';
+import type { Rule } from '../data/sampleRules';
 import { evaluationCriteria } from '../data/evaluationCriteria';
+import { generateAnalysisPdf } from '../utils/generatePdf';
 
 interface AIAnalysisPanelProps {
   analysis: AIAnalysisResult | null;
   loading: boolean;
   error: string | null;
+  rule?: Rule;
 }
 
-function CriterionIcon({ status }: { status: CriterionAssessment['status'] }) {
-  if (status === 'MEETS') return <CheckCircle className="w-5 h-5 text-green-600 shrink-0" />;
-  if (status === 'FAILS') return <XCircle className="w-5 h-5 text-red-600 shrink-0" />;
-  return <AlertTriangle className="w-5 h-5 text-yellow-500 shrink-0" />;
+function StatusDot({ status }: { status: string }) {
+  if (status === 'MEETS') return <CheckCircle className="w-4 h-4 text-green-600 shrink-0" />;
+  if (status === 'FAILS') return <XCircle className="w-4 h-4 text-red-600 shrink-0" />;
+  return <AlertTriangle className="w-4 h-4 text-yellow-500 shrink-0" />;
 }
 
-function criterionBg(status: CriterionAssessment['status']) {
-  if (status === 'MEETS') return 'bg-green-50 border-green-200';
-  if (status === 'FAILS') return 'bg-red-50 border-red-200';
-  return 'bg-yellow-50 border-yellow-200';
+function verdictStyle(decision: string) {
+  if (decision === 'APPROVE') return { bg: 'bg-green-600', text: 'text-white', label: 'Approve' };
+  if (decision === 'REJECT') return { bg: 'bg-red-600', text: 'text-white', label: 'Reject' };
+  return { bg: 'bg-yellow-500', text: 'text-white', label: 'Request More Info' };
 }
 
-function criterionLabel(status: CriterionAssessment['status']) {
-  if (status === 'MEETS') return <span className="text-green-700 font-semibold text-xs uppercase">Meets</span>;
-  if (status === 'FAILS') return <span className="text-red-700 font-semibold text-xs uppercase">Fails</span>;
-  return <span className="text-yellow-700 font-semibold text-xs uppercase">Needs Clarification</span>;
+function confidenceColor(c: string) {
+  if (c === 'High') return 'text-green-700 bg-green-50 border-green-200';
+  if (c === 'Low') return 'text-red-700 bg-red-50 border-red-200';
+  return 'text-yellow-700 bg-yellow-50 border-yellow-200';
 }
 
-function severityColor(severity: 'High' | 'Medium' | 'Low') {
-  if (severity === 'High') return 'bg-red-100 border-red-300 text-red-800';
-  if (severity === 'Medium') return 'bg-yellow-100 border-yellow-300 text-yellow-800';
-  return 'bg-blue-100 border-blue-300 text-blue-800';
+function severityBadge(s: string) {
+  if (s === 'High') return 'bg-red-100 text-red-800 border border-red-300';
+  if (s === 'Medium') return 'bg-yellow-100 text-yellow-800 border border-yellow-300';
+  return 'bg-blue-100 text-blue-800 border border-blue-300';
 }
 
-function severityDot(severity: 'High' | 'Medium' | 'Low') {
-  if (severity === 'High') return 'bg-red-500';
-  if (severity === 'Medium') return 'bg-yellow-500';
-  return 'bg-blue-500';
-}
-
-export default function AIAnalysisPanel({ analysis, loading, error }: AIAnalysisPanelProps) {
-  const [similarOpen, setSimilarOpen] = useState(false);
+export default function AIAnalysisPanel({ analysis, loading, error, rule }: AIAnalysisPanelProps) {
+  const [criteriaOpen, setCriteriaOpen] = useState(false);
 
   if (loading) {
     return (
@@ -72,7 +69,7 @@ export default function AIAnalysisPanel({ analysis, loading, error }: AIAnalysis
         </p>
         <p className="text-xs text-gray-500 mt-2 max-w-xs">
           {isKeyMissing
-            ? 'Open regulatory-review-app/.env and replace "your_api_key_here" with your Anthropic API key, then restart the dev server.'
+            ? 'Open .env and set VITE_ANTHROPIC_API_KEY, then restart the dev server.'
             : error}
         </p>
       </div>
@@ -88,117 +85,108 @@ export default function AIAnalysisPanel({ analysis, loading, error }: AIAnalysis
     );
   }
 
-  const { extracted_details, criterion_assessment, similar_rules, flagged_concerns } = analysis;
+  const { criterion_assessment, flagged_concerns, recommendation } = analysis;
+  const verdict = verdictStyle(recommendation.decision);
+  const highConcerns = flagged_concerns.filter((c) => c.severity === 'High');
+  const otherConcerns = flagged_concerns.filter((c) => c.severity !== 'High');
 
   return (
     <div className="space-y-4">
-      {/* Extracted Details */}
-      <div className="bg-white border border-gray-200 rounded-lg p-4 shadow-sm">
-        <h3 className="text-sm font-semibold text-gray-700 uppercase tracking-wide mb-3 flex items-center gap-2">
-          <ClipboardList className="w-4 h-4" /> Extracted Details
-        </h3>
-        <dl className="space-y-2 text-sm">
-          {[
-            { label: 'Who Affected', value: extracted_details.who_affected },
-            { label: 'Conditions', value: extracted_details.conditions },
-            { label: 'Category', value: extracted_details.category }
-          ].map(({ label, value }) => (
-            <div key={label}>
-              <dt className="text-xs font-medium text-gray-500 uppercase">{label}</dt>
-              <dd className="text-gray-800 mt-0.5">{value}</dd>
-            </div>
-          ))}
-        </dl>
-      </div>
 
-      {/* Criteria Assessment */}
-      <div className="bg-white border border-gray-200 rounded-lg p-4 shadow-sm">
-        <h3 className="text-sm font-semibold text-gray-700 uppercase tracking-wide mb-3">
-          Criteria Assessment
-        </h3>
-        <div className="space-y-2">
-          {evaluationCriteria.map((criterion) => {
-            const assessment = criterion_assessment[criterion.key as keyof typeof criterion_assessment];
-            if (!assessment) return null;
-            return (
-              <div
-                key={criterion.key}
-                className={`border rounded-md p-3 ${criterionBg(assessment.status)}`}
-              >
-                <div className="flex items-center gap-2 mb-1">
-                  <CriterionIcon status={assessment.status} />
-                  <span className="text-sm font-medium text-gray-800">{criterion.name}</span>
-                  <span className="ml-auto">{criterionLabel(assessment.status)}</span>
-                </div>
-                <p className="text-xs text-gray-700 leading-relaxed">{assessment.reasoning}</p>
-                {assessment.supporting_evidence && (
-                  <p className="text-xs text-gray-500 mt-1 italic">{assessment.supporting_evidence}</p>
-                )}
-              </div>
-            );
-          })}
+      {/* ── Verdict card ─────────────────────────────────── */}
+      <div className="bg-white border border-gray-200 rounded-lg shadow-sm overflow-hidden">
+        <div className={`${verdict.bg} px-5 py-4 flex items-center justify-between`}>
+          <div>
+            <p className="text-xs font-semibold text-white/80 uppercase tracking-wide mb-0.5">AI Recommendation</p>
+            <p className={`text-xl font-bold ${verdict.text}`}>{verdict.label}</p>
+          </div>
+          <span className={`text-xs font-semibold px-2.5 py-1 rounded-full border ${confidenceColor(recommendation.confidence)}`}>
+            {recommendation.confidence} confidence
+          </span>
         </div>
-      </div>
-
-      {/* Similar Rules (collapsible) */}
-      {similar_rules.length > 0 && (
-        <div className="bg-white border border-gray-200 rounded-lg shadow-sm overflow-hidden">
-          <button
-            onClick={() => setSimilarOpen(!similarOpen)}
-            className="w-full px-4 py-3 flex items-center justify-between text-sm font-semibold text-gray-700 hover:bg-gray-50 transition-colors"
-          >
-            <span className="flex items-center gap-2">
-              <span className="text-blue-600">🔍</span>
-              Similar Rules ({similar_rules.length})
-            </span>
-            {similarOpen ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
-          </button>
-          {similarOpen && (
-            <div className="px-4 pb-4 space-y-3 border-t border-gray-100">
-              {similar_rules.map((rule, i) => (
-                <div key={i} className="bg-gray-50 rounded-md p-3 text-sm border border-gray-200">
-                  <div className="flex items-center justify-between mb-1">
-                    <span className="font-mono font-semibold text-blue-700">{rule.rule_id}</span>
-                    <span className="text-xs text-gray-500">
-                      Similarity: {Math.round(rule.similarity_score * 100)}%
-                    </span>
-                  </div>
-                  <p className="text-xs text-gray-600"><span className="font-medium">Why similar:</span> {rule.why_similar}</p>
-                  {rule.key_difference && (
-                    <p className="text-xs text-gray-600 mt-0.5"><span className="font-medium">Key difference:</span> {rule.key_difference}</p>
-                  )}
-                  <p className="text-xs mt-1">
-                    <span className="font-medium">Precedent outcome: </span>
-                    <span className={rule.precedent_outcome.toLowerCase().includes('approved') ? 'text-green-700' : 'text-red-700'}>
-                      {rule.precedent_outcome}
-                    </span>
-                  </p>
-                </div>
-              ))}
+        <div className="px-5 py-4">
+          <p className="text-sm text-gray-700 leading-relaxed">{recommendation.reasoning}</p>
+          {recommendation.next_steps && (
+            <div className="mt-3 pt-3 border-t border-gray-100">
+              <p className="text-xs font-semibold text-gray-500 uppercase mb-1">Next Steps</p>
+              <p className="text-xs text-gray-600 leading-relaxed">{recommendation.next_steps}</p>
             </div>
           )}
         </div>
-      )}
+      </div>
 
-      {/* Flagged Concerns */}
-      {flagged_concerns.length > 0 && (
-        <div className="bg-white border border-gray-200 rounded-lg p-4 shadow-sm">
-          <h3 className="text-sm font-semibold text-gray-700 uppercase tracking-wide mb-3 flex items-center gap-2">
-            <Flag className="w-4 h-4 text-red-500" /> Flagged Concerns
-          </h3>
-          <div className="space-y-2">
-            {flagged_concerns.map((concern, i) => (
-              <div key={i} className={`border rounded-md p-3 ${severityColor(concern.severity)}`}>
-                <div className="flex items-center gap-2 mb-1">
-                  <span className={`w-2 h-2 rounded-full shrink-0 ${severityDot(concern.severity)}`} />
-                  <span className="text-xs font-semibold uppercase">{concern.severity}</span>
-                  <span className="text-xs font-medium">{concern.concern_type}</span>
+      {/* ── Criteria quick-scan ───────────────────────────── */}
+      <div className="bg-white border border-gray-200 rounded-lg shadow-sm overflow-hidden">
+        <button
+          onClick={() => setCriteriaOpen(!criteriaOpen)}
+          className="w-full px-5 py-3 flex items-center justify-between hover:bg-gray-50 transition-colors"
+        >
+          <span className="text-sm font-semibold text-gray-700">Criteria Overview</span>
+          <div className="flex items-center gap-3">
+            <div className="flex gap-1">
+              {evaluationCriteria.map((c) => {
+                const a = criterion_assessment[c.key as keyof typeof criterion_assessment];
+                return <StatusDot key={c.key} status={a?.status ?? 'NEEDS_CLARIFICATION'} />;
+              })}
+            </div>
+            {criteriaOpen ? <ChevronUp className="w-4 h-4 text-gray-400" /> : <ChevronDown className="w-4 h-4 text-gray-400" />}
+          </div>
+        </button>
+        {criteriaOpen && (
+          <div className="border-t border-gray-100 divide-y divide-gray-100">
+            {evaluationCriteria.map((c) => {
+              const a = criterion_assessment[c.key as keyof typeof criterion_assessment];
+              if (!a) return null;
+              return (
+                <div key={c.key} className="px-5 py-3 flex items-start gap-3">
+                  <StatusDot status={a.status} />
+                  <div className="flex-1 min-w-0">
+                    <p className="text-xs font-semibold text-gray-800">{c.name}</p>
+                    <p className="text-xs text-gray-600 mt-0.5 leading-relaxed">{a.reasoning}</p>
+                  </div>
                 </div>
-                <p className="text-xs leading-relaxed">{concern.description}</p>
+              );
+            })}
+          </div>
+        )}
+      </div>
+
+      {/* ── Flagged concerns ──────────────────────────────── */}
+      {flagged_concerns.length > 0 && (
+        <div className="bg-white border border-gray-200 rounded-lg shadow-sm p-5">
+          <p className="text-sm font-semibold text-gray-700 mb-3">
+            Flagged Concerns
+            {highConcerns.length > 0 && (
+              <span className="ml-2 text-xs font-semibold text-red-700 bg-red-50 border border-red-200 rounded-full px-2 py-0.5">
+                {highConcerns.length} high severity
+              </span>
+            )}
+          </p>
+          <div className="space-y-2">
+            {[...highConcerns, ...otherConcerns].map((concern, i) => (
+              <div key={i} className="flex items-start gap-2.5">
+                <span className={`mt-0.5 text-xs font-bold px-1.5 py-0.5 rounded shrink-0 ${severityBadge(concern.severity)}`}>
+                  {concern.severity}
+                </span>
+                <div>
+                  <p className="text-xs font-semibold text-gray-800">{concern.concern_type}</p>
+                  <p className="text-xs text-gray-600 leading-relaxed">{concern.description}</p>
+                </div>
               </div>
             ))}
           </div>
         </div>
+      )}
+
+      {/* ── PDF export ────────────────────────────────────── */}
+      {rule && (
+        <button
+          onClick={() => generateAnalysisPdf(rule, analysis)}
+          className="w-full flex items-center justify-center gap-2 py-2.5 px-4 border border-gray-300 rounded-lg text-sm font-medium text-gray-700 hover:bg-gray-50 transition-colors"
+        >
+          <Download className="w-4 h-4" />
+          Download Full Analysis (PDF)
+        </button>
       )}
     </div>
   );
