@@ -74,7 +74,7 @@ export default function HumanReviewPanel({ analysis, onFinalize }: HumanReviewPa
           <div className="flex items-center justify-between">
             <span className="font-medium">Decision:</span>
             <span className="font-bold text-base">
-              {recommendation.decision.replace('_', ' ')}
+              {recommendation.decision.replace(/_/g, ' ')}
             </span>
           </div>
           <div className="flex items-center justify-between">
@@ -122,7 +122,7 @@ export default function HumanReviewPanel({ analysis, onFinalize }: HumanReviewPa
             <div className="flex items-start gap-2 bg-orange-50 border border-orange-200 rounded-md p-3">
               <AlertTriangle className="w-4 h-4 text-orange-500 shrink-0 mt-0.5" />
               <p className="text-xs text-orange-700">
-                Your decision differs from the AI recommendation ({aiDecision?.replace('_', ' ')}). Please document your reasoning in the notes below.
+                Your decision differs from the AI recommendation ({aiDecision?.replace(/_/g, ' ')}). Please document your reasoning in the notes below.
               </p>
             </div>
           )}

@@ -93,6 +93,19 @@ export default function AIAnalysisPanel({ analysis, loading, error, rule }: AIAn
   return (
     <div className="space-y-4">
 
+      {/* ── Level 1 violation banner ──────────────────────── */}
+      {recommendation.level_1_violation && (
+        <div className="bg-red-700 text-white rounded-lg px-5 py-3 flex items-start gap-3">
+          <XCircle className="w-5 h-5 shrink-0 mt-0.5" />
+          <div>
+            <p className="text-sm font-bold uppercase tracking-wide">Level 1 Violation — Full-Stop Refusal</p>
+            <p className="text-xs mt-0.5 text-red-200">
+              This rule fails basic legislative or human rights compliance. FSRA would not approve this rule regardless of other factors.
+            </p>
+          </div>
+        </div>
+      )}
+
       {/* ── Verdict card ─────────────────────────────────── */}
       <div className="bg-white border border-gray-200 rounded-lg shadow-sm overflow-hidden">
         <div className={`${verdict.bg} px-5 py-4 flex items-center justify-between`}>

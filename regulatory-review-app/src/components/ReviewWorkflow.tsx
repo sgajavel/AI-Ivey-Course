@@ -1,26 +1,35 @@
 import { useEffect, useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { ArrowLeft, FileText } from 'lucide-react';
-import { sampleRules } from '../data/sampleRules';
 import type { Rule } from '../data/sampleRules';
-import { analyzeRule } from '../utils/aiAnalysis';
+import { analyzeRule, normalizeAnalysisResult } from '../utils/aiAnalysis';
 import type { AIAnalysisResult } from '../utils/aiAnalysis';
 import AIAnalysisPanel from './AIAnalysisPanel';
 import HumanReviewPanel from './HumanReviewPanel';
 
 interface ReviewWorkflowProps {
+  rules: Rule[];
   onDecisionFinalized: (ruleId: string, decision: 'approved' | 'rejected' | 'needs_review') => void;
 }
 
-export default function ReviewWorkflow({ onDecisionFinalized }: ReviewWorkflowProps) {
+export default function ReviewWorkflow({ rules, onDecisionFinalized }: ReviewWorkflowProps) {
   const { ruleId } = useParams<{ ruleId: string }>();
   const navigate = useNavigate();
 
-  const rule: Rule | undefined = sampleRules.find((r) => r.id === ruleId);
+  const rule: Rule | undefined = rules.find((r) => r.id === ruleId);
 
   const [analysis, setAnalysis] = useState<AIAnalysisResult | null>(null);
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!ruleId) return;
+    const existing = localStorage.getItem(`decision_cache_v1_${ruleId}`);
+    if (existing) {
+      navigate(`/decision/${ruleId}`, { replace: true });
+      return;
+    }
+  }, [ruleId, navigate]);
 
   useEffect(() => {
     if (!rule) return;
@@ -28,11 +37,13 @@ export default function ReviewWorkflow({ onDecisionFinalized }: ReviewWorkflowPr
     setError(null);
 
     // Check localStorage cache first
-    const cacheKey = `analysis_cache_${rule.id}`;
+    const cacheKey = `analysis_cache_v2_${rule.id}`;
     const cached = localStorage.getItem(cacheKey);
     if (cached) {
       try {
-        setAnalysis(JSON.parse(cached) as AIAnalysisResult);
+        const normalized = normalizeAnalysisResult(JSON.parse(cached) as Record<string, unknown>);
+        localStorage.setItem(cacheKey, JSON.stringify(normalized));
+        setAnalysis(normalized);
         setLoading(false);
         return;
       } catch {
@@ -47,7 +58,7 @@ export default function ReviewWorkflow({ onDecisionFinalized }: ReviewWorkflowPr
       .then((result) => {
         if (!cancelled) {
           setAnalysis(result);
-          localStorage.setItem(cacheKey, JSON.stringify(result));
+          localStorage.setItem(`analysis_cache_v2_${rule.id}`, JSON.stringify(result));
           setLoading(false);
         }
       })
@@ -68,16 +79,11 @@ export default function ReviewWorkflow({ onDecisionFinalized }: ReviewWorkflowPr
       REJECT: 'rejected' as const,
       REQUEST_MORE_INFO: 'needs_review' as const
     };
+    const decisionDate = new Date().toISOString().split('T')[0];
+    const decisionRecord = { rule, analysis, finalDecision: decision, analystNotes: notes, decisionDate };
+    localStorage.setItem(`decision_cache_v1_${rule.id}`, JSON.stringify(decisionRecord));
     onDecisionFinalized(rule.id, statusMap[decision]);
-    navigate(`/decision/${rule.id}`, {
-      state: {
-        rule,
-        analysis,
-        finalDecision: decision,
-        analystNotes: notes,
-        decisionDate: new Date().toISOString().split('T')[0]
-      }
-    });
+    navigate(`/decision/${rule.id}`, { state: decisionRecord });
   }
 
   if (!rule) {

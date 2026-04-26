@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Search, ChevronDown, Shield } from 'lucide-react';
+import { Search, ChevronDown, Shield, Plus } from 'lucide-react';
 import type { Rule } from '../data/sampleRules';
 import StatusBadge from './StatusBadge';
 
@@ -43,27 +43,46 @@ export default function Dashboard({ rules }: DashboardProps) {
       <header className="bg-blue-700 text-white shadow-md">
         <div className="max-w-7xl mx-auto px-6 py-5 flex items-center gap-3">
           <Shield className="w-7 h-7" />
-          <div>
+          <div className="flex-1">
             <h1 className="text-xl font-semibold leading-tight">Regulatory Review Dashboard</h1>
             <p className="text-blue-200 text-sm">Auto Insurance Underwriting Decline Rules</p>
           </div>
+          <button
+            onClick={() => navigate('/submit')}
+            className="flex items-center gap-2 px-4 py-2 bg-white/10 hover:bg-white/20 text-white text-sm font-semibold rounded-md transition-colors border border-white/20"
+          >
+            <Plus className="w-4 h-4" />
+            Submit New Rule
+          </button>
         </div>
       </header>
 
       <main className="max-w-7xl mx-auto px-6 py-8">
         {/* Summary cards */}
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 mb-8">
+        <div className="grid grid-cols-2 sm:grid-cols-5 gap-4 mb-8">
           {[
-            { label: 'Total Rules', value: counts.total, color: 'text-gray-800' },
-            { label: 'Pending', value: counts.pending, color: 'text-yellow-700' },
-            { label: 'Approved', value: counts.approved, color: 'text-green-700' },
-            { label: 'Rejected', value: counts.rejected, color: 'text-red-700' }
-          ].map(({ label, value, color }) => (
-            <div key={label} className="bg-white rounded-lg border border-gray-200 p-4 text-center shadow-sm">
-              <div className={`text-2xl font-bold ${color}`}>{value}</div>
-              <div className="text-sm text-gray-500 mt-1">{label}</div>
-            </div>
-          ))}
+            { label: 'Total Rules', value: counts.total, color: 'text-gray-800', filter: 'all' },
+            { label: 'Pending', value: counts.pending, color: 'text-yellow-700', filter: 'pending' },
+            { label: 'Approved', value: counts.approved, color: 'text-green-700', filter: 'approved' },
+            { label: 'Rejected', value: counts.rejected, color: 'text-red-700', filter: 'rejected' },
+            { label: 'Needs Review', value: counts.needs_review, color: 'text-purple-700', filter: 'needs_review' }
+          ].map(({ label, value, color, filter }) => {
+            const active = statusFilter === filter;
+            return (
+              <button
+                key={label}
+                onClick={() => setStatusFilter(filter)}
+                className={`rounded-lg border p-4 text-center shadow-sm transition-all focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-1 ${
+                  active
+                    ? 'bg-blue-50 border-blue-400 ring-1 ring-blue-400'
+                    : 'bg-white border-gray-200 hover:bg-gray-50 hover:border-gray-300'
+                }`}
+              >
+                <div className={`text-2xl font-bold ${color}`}>{value}</div>
+                <div className="text-sm text-gray-500 mt-1">{label}</div>
+              </button>
+            );
+          })}
         </div>
 
         {/* Filters */}
@@ -126,12 +145,21 @@ export default function Dashboard({ rules }: DashboardProps) {
                         <StatusBadge status={rule.status} />
                       </td>
                       <td className="px-5 py-4">
-                        <button
-                          onClick={() => navigate(`/review/${rule.id}`)}
-                          className="px-3 py-1.5 bg-blue-600 text-white text-xs font-medium rounded-md hover:bg-blue-700 transition-colors focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-1"
-                        >
-                          Review
-                        </button>
+                        {rule.status === 'pending' ? (
+                          <button
+                            onClick={() => navigate(`/review/${rule.id}`)}
+                            className="px-3 py-1.5 bg-blue-600 text-white text-xs font-medium rounded-md hover:bg-blue-700 transition-colors focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-1"
+                          >
+                            Review
+                          </button>
+                        ) : (
+                          <button
+                            onClick={() => navigate(`/decision/${rule.id}`)}
+                            className="px-3 py-1.5 bg-gray-100 text-gray-700 text-xs font-medium rounded-md hover:bg-gray-200 transition-colors border border-gray-300 focus:outline-none focus:ring-2 focus:ring-gray-400 focus:ring-offset-1"
+                          >
+                            View Decision
+                          </button>
+                        )}
                       </td>
                     </tr>
                   ))

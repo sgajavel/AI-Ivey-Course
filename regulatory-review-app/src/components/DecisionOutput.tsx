@@ -34,7 +34,11 @@ export default function DecisionOutput() {
   const navigate = useNavigate();
   const { ruleId } = useParams<{ ruleId: string }>();
 
-  const state = location.state as LocationState | null;
+  const navState = location.state as LocationState | null;
+  const cached = !navState && ruleId
+    ? (() => { try { const s = localStorage.getItem(`decision_cache_v1_${ruleId}`); return s ? JSON.parse(s) as LocationState : null; } catch { return null; } })()
+    : null;
+  const state = navState ?? cached;
 
   if (!state) {
     return (
