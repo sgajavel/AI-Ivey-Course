@@ -24,6 +24,7 @@ export default function ReviewWorkflow({ rules, onDecisionFinalized }: ReviewWor
 
   useEffect(() => {
     if (!ruleId) return;
+    if (rule?.status === 'pending') return;
     const existing = localStorage.getItem(`decision_cache_v1_${ruleId}`);
     if (existing) {
       navigate(`/decision/${ruleId}`, { replace: true });
@@ -106,7 +107,7 @@ export default function ReviewWorkflow({ rules, onDecisionFinalized }: ReviewWor
     <div className="min-h-screen bg-gray-50 flex flex-col">
       {/* Header */}
       <header className="bg-blue-700 text-white shadow-md shrink-0">
-        <div className="max-w-screen-2xl mx-auto px-6 py-4 flex items-center gap-4">
+        <div className="px-6 py-4 flex items-center gap-4">
           <button
             onClick={() => navigate('/')}
             className="flex items-center gap-1.5 text-blue-200 hover:text-white text-sm transition-colors"
@@ -122,7 +123,7 @@ export default function ReviewWorkflow({ rules, onDecisionFinalized }: ReviewWor
       </header>
 
       {/* 3-column grid */}
-      <div className="flex-1 max-w-screen-2xl mx-auto w-full px-4 py-6 grid grid-cols-1 lg:grid-cols-3 gap-5 items-start">
+      <div className="flex-1 w-full px-4 py-6 grid grid-cols-1 lg:grid-cols-3 gap-5 items-start">
 
         {/* LEFT: Rule Details */}
         <div className="bg-white border border-gray-200 rounded-lg shadow-sm p-5 space-y-4">

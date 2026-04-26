@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Search, ChevronDown, Shield, Plus } from 'lucide-react';
+import { Search, ChevronDown } from 'lucide-react';
 import type { Rule } from '../data/sampleRules';
 import StatusBadge from './StatusBadge';
 
@@ -13,7 +13,7 @@ const STATUS_OPTIONS: Array<{ value: string; label: string }> = [
   { value: 'pending', label: 'Pending' },
   { value: 'approved', label: 'Approved' },
   { value: 'rejected', label: 'Rejected' },
-  { value: 'needs_review', label: 'Needs Review' }
+  { value: 'needs_review', label: 'Referred' }
 ];
 
 export default function Dashboard({ rules }: DashboardProps) {
@@ -39,25 +39,13 @@ export default function Dashboard({ rules }: DashboardProps) {
 
   return (
     <div className="min-h-screen bg-gray-50">
-      {/* Header */}
-      <header className="bg-blue-700 text-white shadow-md">
-        <div className="max-w-7xl mx-auto px-6 py-5 flex items-center gap-3">
-          <Shield className="w-7 h-7" />
-          <div className="flex-1">
-            <h1 className="text-xl font-semibold leading-tight">Regulatory Review Dashboard</h1>
-            <p className="text-blue-200 text-sm">Auto Insurance Underwriting Decline Rules</p>
-          </div>
-          <button
-            onClick={() => navigate('/submit')}
-            className="flex items-center gap-2 px-4 py-2 bg-white/10 hover:bg-white/20 text-white text-sm font-semibold rounded-md transition-colors border border-white/20"
-          >
-            <Plus className="w-4 h-4" />
-            Submit New Rule
-          </button>
-        </div>
+      {/* Page header */}
+      <header className="bg-white border-b border-gray-200 px-6 py-4">
+        <h1 className="text-base font-semibold text-gray-800">Review Queue</h1>
+        <p className="text-xs text-gray-400 mt-0.5">Auto insurance underwriting decline rules pending regulatory review</p>
       </header>
 
-      <main className="max-w-7xl mx-auto px-6 py-8">
+      <main className="px-6 py-6 max-w-6xl">
         {/* Summary cards */}
         <div className="grid grid-cols-2 sm:grid-cols-5 gap-4 mb-8">
           {[
@@ -65,7 +53,7 @@ export default function Dashboard({ rules }: DashboardProps) {
             { label: 'Pending', value: counts.pending, color: 'text-yellow-700', filter: 'pending' },
             { label: 'Approved', value: counts.approved, color: 'text-green-700', filter: 'approved' },
             { label: 'Rejected', value: counts.rejected, color: 'text-red-700', filter: 'rejected' },
-            { label: 'Needs Review', value: counts.needs_review, color: 'text-purple-700', filter: 'needs_review' }
+            { label: 'Referred', value: counts.needs_review, color: 'text-purple-700', filter: 'needs_review' }
           ].map(({ label, value, color, filter }) => {
             const active = statusFilter === filter;
             return (
@@ -111,8 +99,51 @@ export default function Dashboard({ rules }: DashboardProps) {
           </div>
         </div>
 
-        {/* Table */}
-        <div className="bg-white rounded-lg border border-gray-200 shadow-sm overflow-hidden">
+        {/* Mobile cards */}
+        <div className="sm:hidden space-y-3">
+          {filtered.length === 0 ? (
+            <div className="bg-white rounded-lg border border-gray-200 p-8 text-center text-gray-400 text-sm">
+              No rules match your search.
+            </div>
+          ) : (
+            filtered.map((rule) => (
+              <div key={rule.id} className="bg-white rounded-lg border border-gray-200 shadow-sm p-4">
+                <div className="flex items-start justify-between gap-2">
+                  <div>
+                    <div className="font-mono font-semibold text-blue-700 text-sm">{rule.id}</div>
+                    <div className="text-sm text-gray-800 mt-0.5">{rule.insurer}</div>
+                    <div className="text-xs text-gray-500 mt-0.5">{rule.category}</div>
+                  </div>
+                  <StatusBadge status={rule.status} />
+                </div>
+                <div className="flex items-center justify-between mt-3 pt-3 border-t border-gray-100">
+                  <div className="text-xs text-gray-400">{rule.dateSubmitted}</div>
+                  {rule.status === 'pending' ? (
+                    <button
+                      onClick={() => navigate(`/review/${rule.id}`)}
+                      className="px-3 py-1.5 bg-blue-600 text-white text-xs font-medium rounded-md hover:bg-blue-700 transition-colors"
+                    >
+                      Review
+                    </button>
+                  ) : (
+                    <button
+                      onClick={() => navigate(`/decision/${rule.id}`)}
+                      className="px-3 py-1.5 bg-gray-100 text-gray-700 text-xs font-medium rounded-md hover:bg-gray-200 transition-colors border border-gray-300"
+                    >
+                      View Decision
+                    </button>
+                  )}
+                </div>
+              </div>
+            ))
+          )}
+          <div className="text-xs text-gray-400 text-center py-1">
+            Showing {filtered.length} of {rules.length} rules
+          </div>
+        </div>
+
+        {/* Desktop table */}
+        <div className="hidden sm:block bg-white rounded-lg border border-gray-200 shadow-sm overflow-hidden">
           <div className="overflow-x-auto">
             <table className="min-w-full divide-y divide-gray-200">
               <thead className="bg-gray-50">

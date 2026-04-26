@@ -18,8 +18,8 @@ const config: Record<Rule['status'], { label: string; className: string }> = {
     className: 'bg-red-100 text-red-800 border border-red-300'
   },
   needs_review: {
-    label: 'Needs Review',
-    className: 'bg-orange-100 text-orange-800 border border-orange-300'
+    label: 'Referred',
+    className: 'bg-purple-100 text-purple-800 border border-purple-300'
   }
 };
 

@@ -91,7 +91,7 @@ export default function SubmitRule({ onSubmit }: SubmitRuleProps) {
           <span className="text-blue-400">|</span>
           <div className="flex items-center gap-2">
             <FileText className="w-5 h-5" />
-            <h1 className="text-base font-semibold">Submit New Decline Rule</h1>
+            <h1 className="text-base font-semibold">File a Proposed Decline Rule</h1>
           </div>
         </div>
       </header>

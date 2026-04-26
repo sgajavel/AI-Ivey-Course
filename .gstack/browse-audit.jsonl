@@ -1,0 +1,41 @@
+{"ts":"2026-04-23T19:27:46.873Z","cmd":"goto","args":"http://localhost:5174/","origin":"http://localhost:5174/","durationMs":129,"status":"ok","hasCookies":false,"mode":"launched"}
+{"ts":"2026-04-23T19:27:46.914Z","cmd":"console","args":"","origin":"http://localhost:5174/","durationMs":1,"status":"ok","hasCookies":false,"mode":"launched"}
+{"ts":"2026-04-23T19:27:46.970Z","cmd":"snapshot","args":"-i","origin":"http://localhost:5174/","durationMs":26,"status":"ok","hasCookies":false,"mode":"launched"}
+{"ts":"2026-04-23T19:28:04.461Z","cmd":"click","args":"@e14","origin":"http://localhost:5174/","durationMs":42,"status":"ok","hasCookies":false,"mode":"launched"}
+{"ts":"2026-04-23T19:28:06.522Z","cmd":"console","args":"--errors","origin":"http://localhost:5174/","durationMs":0,"status":"ok","hasCookies":false,"mode":"launched"}
+{"ts":"2026-04-23T19:28:06.558Z","cmd":"url","args":"","origin":"http://localhost:5174/","durationMs":0,"status":"ok","hasCookies":false,"mode":"launched"}
+{"ts":"2026-04-23T19:31:55.857Z","cmd":"goto","args":"http://localhost:5174/review/DR-001","origin":"http://localhost:5174/review/DR-001","durationMs":25,"status":"ok","hasCookies":false,"mode":"launched"}
+{"ts":"2026-04-23T19:31:55.914Z","cmd":"url","args":"","origin":"http://localhost:5174/review/DR-001","durationMs":0,"status":"ok","hasCookies":false,"mode":"launched"}
+{"ts":"2026-04-23T19:31:55.945Z","cmd":"console","args":"","origin":"http://localhost:5174/review/DR-001","durationMs":0,"status":"ok","hasCookies":false,"mode":"launched"}
+{"ts":"2026-04-23T19:31:55.976Z","cmd":"text","args":"","origin":"http://localhost:5174/review/DR-001","durationMs":0,"status":"ok","hasCookies":false,"mode":"launched"}
+{"ts":"2026-04-23T19:32:04.287Z","cmd":"goto","args":"http://localhost:5174/","origin":"http://localhost:5174/","durationMs":22,"status":"ok","hasCookies":false,"mode":"launched"}
+{"ts":"2026-04-23T19:32:04.338Z","cmd":"snapshot","args":"-i","origin":"http://localhost:5174/","durationMs":12,"status":"ok","hasCookies":false,"mode":"launched"}
+{"ts":"2026-04-23T19:32:04.783Z","cmd":"click","args":"@e14","origin":"http://localhost:5174/","durationMs":412,"status":"ok","hasCookies":false,"mode":"launched"}
+{"ts":"2026-04-23T19:32:04.838Z","cmd":"url","args":"","origin":"http://localhost:5174/","durationMs":0,"status":"ok","hasCookies":false,"mode":"launched"}
+{"ts":"2026-04-23T19:32:04.908Z","cmd":"screenshot","args":"/tmp/after-review-click.png","origin":"http://localhost:5174/","durationMs":35,"status":"ok","hasCookies":false,"mode":"launched"}
+{"ts":"2026-04-23T19:34:21.491Z","cmd":"goto","args":"http://localhost:5174/review/DR-001","origin":"http://localhost:5174/review/DR-001","durationMs":21,"status":"ok","hasCookies":false,"mode":"launched"}
+{"ts":"2026-04-23T19:34:21.532Z","cmd":"console","args":"","origin":"http://localhost:5174/review/DR-001","durationMs":0,"status":"ok","hasCookies":false,"mode":"launched"}
+{"ts":"2026-04-23T19:34:21.584Z","cmd":"screenshot","args":"/tmp/review-page.png","origin":"http://localhost:5174/review/DR-001","durationMs":22,"status":"ok","hasCookies":false,"mode":"launched"}
+{"ts":"2026-04-23T19:42:10.131Z","cmd":"goto","args":"http://localhost:5174/","origin":"http://localhost:5174/","durationMs":24,"status":"ok","hasCookies":false,"mode":"launched"}
+{"ts":"2026-04-23T19:42:10.175Z","cmd":"js","args":"(() => { const btns = [...document.querySelectorAll('button')].filter(b => b.textContent.trim() === 'Review'); return btns.map(b => ({ text: b.textContent.trim(), onclick: b.getAttribute('onclick'), o…","origin":"http://localhost:5174/","durationMs":2,"status":"ok","hasCookies":false,"mode":"launched"}
+{"ts":"2026-04-23T19:42:24.345Z","cmd":"js","args":"(() => { const btn = [...document.querySelectorAll('button')].find(b => b.textContent.trim() === 'Review'); btn && btn.click(); return window.location.href; })()","origin":"http://localhost:5174/review/DR-001","durationMs":1,"status":"ok","hasCookies":false,"mode":"launched"}
+{"ts":"2026-04-23T19:42:25.404Z","cmd":"url","args":"","origin":"http://localhost:5174/review/DR-001","durationMs":0,"status":"ok","hasCookies":false,"mode":"launched"}
+{"ts":"2026-04-23T19:42:25.439Z","cmd":"console","args":"--errors","origin":"http://localhost:5174/review/DR-001","durationMs":0,"status":"ok","hasCookies":false,"mode":"launched"}
+{"ts":"2026-04-23T19:42:58.546Z","cmd":"goto","args":"http://localhost:5174/review/DR-001","origin":"http://localhost:5174/review/DR-001","durationMs":48,"status":"ok","hasCookies":false,"mode":"launched"}
+{"ts":"2026-04-23T19:42:58.585Z","cmd":"js","args":"(() => { const errs = []; const orig = console.error; console.error = (...a) => { errs.push(a.join(' ')); orig(...a); }; return 'hooked'; })()","origin":"http://localhost:5174/review/DR-001","durationMs":1,"status":"ok","hasCookies":false,"mode":"launched"}
+{"ts":"2026-04-23T19:43:00.642Z","cmd":"console","args":"","origin":"http://localhost:5174/review/DR-001","durationMs":0,"status":"ok","hasCookies":false,"mode":"launched"}
+{"ts":"2026-04-23T19:43:49.217Z","cmd":"screenshot","args":"/tmp/review-current.png","origin":"http://localhost:5174/review/DR-001","durationMs":34,"status":"ok","hasCookies":false,"mode":"launched"}
+{"ts":"2026-04-23T19:43:49.255Z","cmd":"js","args":"document.body.innerHTML.length","origin":"http://localhost:5174/review/DR-001","durationMs":0,"status":"ok","hasCookies":false,"mode":"launched"}
+{"ts":"2026-04-23T19:43:49.285Z","cmd":"js","args":"document.body.textContent.trim().substring(0, 300)","origin":"http://localhost:5174/review/DR-001","durationMs":0,"status":"ok","hasCookies":false,"mode":"launched"}
+{"ts":"2026-04-23T19:44:37.108Z","cmd":"goto","args":"http://localhost:5174/review/DR-001","origin":"http://localhost:5174/review/DR-001","durationMs":32,"status":"ok","hasCookies":false,"mode":"launched"}
+{"ts":"2026-04-23T19:44:37.145Z","cmd":"js","args":"JSON.stringify(JSON.parse(localStorage.getItem('analysis_cache_v2_DR-001') || 'null'), null, 2).substring(0, 500)","origin":"http://localhost:5174/review/DR-001","durationMs":0,"status":"ok","hasCookies":false,"mode":"launched"}
+{"ts":"2026-04-23T19:44:44.599Z","cmd":"js","args":"Object.keys(JSON.parse(localStorage.getItem('analysis_cache_v2_DR-001') || '{}'))","origin":"http://localhost:5174/review/DR-001","durationMs":1,"status":"ok","hasCookies":false,"mode":"launched"}
+{"ts":"2026-04-23T19:45:05.503Z","cmd":"js","args":"JSON.stringify(Object.keys(JSON.parse(localStorage.getItem('analysis_cache_v2_DR-001') || '{}').CRITERION_ASSESSMENT || {}))","origin":"http://localhost:5174/review/DR-001","durationMs":0,"status":"ok","hasCookies":false,"mode":"launched"}
+{"ts":"2026-04-23T19:46:00.026Z","cmd":"goto","args":"http://localhost:5174/review/DR-001","origin":"http://localhost:5174/review/DR-001","durationMs":39,"status":"ok","hasCookies":false,"mode":"launched"}
+{"ts":"2026-04-23T19:46:02.095Z","cmd":"console","args":"--errors","origin":"http://localhost:5174/review/DR-001","durationMs":0,"status":"ok","hasCookies":false,"mode":"launched"}
+{"ts":"2026-04-23T19:46:02.259Z","cmd":"screenshot","args":"/tmp/review-fixed.png","origin":"http://localhost:5174/review/DR-001","durationMs":124,"status":"ok","hasCookies":false,"mode":"launched"}
+{"ts":"2026-04-24T02:14:49.125Z","cmd":"goto","args":"http://localhost:5174/","origin":"http://localhost:5174/","durationMs":158,"status":"ok","hasCookies":false,"mode":"launched"}
+{"ts":"2026-04-24T02:14:49.236Z","cmd":"screenshot","args":"/tmp/dashboard-after.png","origin":"http://localhost:5174/","durationMs":63,"status":"ok","hasCookies":false,"mode":"launched"}
+{"ts":"2026-04-24T02:16:32.333Z","cmd":"goto","args":"http://localhost:5174/review/DR-001","origin":"http://localhost:5174/review/DR-001","durationMs":39,"status":"ok","hasCookies":false,"mode":"launched"}
+{"ts":"2026-04-24T02:16:33.406Z","cmd":"url","args":"","origin":"http://localhost:5174/review/DR-001","durationMs":0,"status":"ok","hasCookies":false,"mode":"launched"}
+{"ts":"2026-04-24T02:16:33.483Z","cmd":"screenshot","args":"/tmp/decided-redirect.png","origin":"http://localhost:5174/review/DR-001","durationMs":33,"status":"ok","hasCookies":false,"mode":"launched"}
