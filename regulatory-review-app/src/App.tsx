@@ -1,5 +1,5 @@
 import { useState, useCallback } from 'react';
-import { BrowserRouter, Routes, Route } from 'react-router-dom';
+import { BrowserRouter, Routes, Route, useLocation } from 'react-router-dom';
 import { Menu, X } from 'lucide-react';
 import { sampleRules } from './data/sampleRules';
 import type { Rule } from './data/sampleRules';
@@ -10,9 +10,10 @@ import DecisionOutput from './components/DecisionOutput';
 import SubmitRule from './components/SubmitRule';
 import ChatbotPage from './pages/ChatbotPage';
 
-export default function App() {
-  const [rules, setRules] = useState<Rule[]>(sampleRules);
+function AppLayout({ rules, setRules }: { rules: Rule[]; setRules: React.Dispatch<React.SetStateAction<Rule[]>> }) {
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  const location = useLocation();
+  const isChatbot = location.pathname === '/chatbot';
 
   const handleDecisionFinalized = useCallback(
     (ruleId: string, decision: 'approved' | 'rejected' | 'needs_review') => {
@@ -37,7 +38,6 @@ export default function App() {
   );
 
   return (
-    <BrowserRouter>
       <div className="flex h-screen overflow-hidden">
         {/* Mobile overlay */}
         {sidebarOpen && (
@@ -53,8 +53,8 @@ export default function App() {
         </div>
 
         <div className="flex-1 overflow-auto flex flex-col min-w-0">
-          {/* Mobile top bar */}
-          <div className="lg:hidden bg-[#0c2340] text-white px-4 py-3 flex items-center gap-3 shrink-0">
+          {/* Mobile top bar — hidden on chatbot which has its own header */}
+          <div className={`${isChatbot ? 'hidden' : ''} lg:hidden bg-[#0c2340] text-white px-4 py-3 flex items-center gap-3 shrink-0`}>
             <button onClick={() => setSidebarOpen(true)} className="p-1 rounded hover:bg-white/10 transition-colors">
               {sidebarOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
             </button>
@@ -81,6 +81,14 @@ export default function App() {
           </div>
         </div>
       </div>
+  );
+}
+
+export default function App() {
+  const [rules, setRules] = useState<Rule[]>(sampleRules);
+  return (
+    <BrowserRouter>
+      <AppLayout rules={rules} setRules={setRules} />
     </BrowserRouter>
   );
 }
