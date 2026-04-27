@@ -8,6 +8,7 @@ import Dashboard from './components/Dashboard';
 import ReviewWorkflow from './components/ReviewWorkflow';
 import DecisionOutput from './components/DecisionOutput';
 import SubmitRule from './components/SubmitRule';
+import ChatbotPage from './pages/ChatbotPage';
 
 export default function App() {
   const [rules, setRules] = useState<Rule[]>(sampleRules);
@@ -75,6 +76,7 @@ export default function App() {
               />
               <Route path="/decision/:ruleId" element={<DecisionOutput />} />
               <Route path="/submit" element={<SubmitRule onSubmit={handleSubmitRule} />} />
+              <Route path="/chatbot" element={<ChatbotPage />} />
             </Routes>
           </div>
         </div>

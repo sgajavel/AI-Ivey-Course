@@ -1,10 +1,11 @@
 import { useState } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
-import { LayoutDashboard, FilePlus, ChevronDown, X } from 'lucide-react';
+import { LayoutDashboard, FilePlus, ChevronDown, X, MessageCircle } from 'lucide-react';
 
 const NAV_ITEMS = [
   { label: 'Review Queue', path: '/', icon: LayoutDashboard },
   { label: 'File a Rule Proposal', path: '/submit', icon: FilePlus },
+  { label: 'Knowledge Assistant', path: '/chatbot', icon: MessageCircle },
 ];
 
 const REVIEW_LEVELS = [
