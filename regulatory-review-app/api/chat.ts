@@ -1,7 +1,7 @@
 import type { VercelRequest, VercelResponse } from '@vercel/node';
 import Anthropic from '@anthropic-ai/sdk';
-import { buildStaticSystemBlock, buildRetrievedBlock } from '../server/systemPrompt.ts';
-import { searchPrecedents } from '../server/precedentSearch.ts';
+import { buildStaticSystemBlock, buildRetrievedBlock } from '../server/systemPrompt.js';
+import { searchPrecedents } from '../server/precedentSearch.js';
 
 const MODEL = 'claude-sonnet-4-6';
 const MAX_TOKENS = 4000;

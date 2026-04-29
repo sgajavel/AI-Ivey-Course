@@ -1,4 +1,4 @@
-import { precedentRules, type PrecedentRule } from '../src/data/precedentRules.ts';
+import { precedentRules, type PrecedentRule } from '../src/data/precedentRules.js';
 
 const STOP_WORDS = new Set([
   'the', 'a', 'an', 'is', 'are', 'was', 'were', 'be', 'been', 'being',

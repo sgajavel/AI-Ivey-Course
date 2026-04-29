@@ -2,8 +2,8 @@ import 'dotenv/config';
 import express from 'express';
 import type { Request, Response } from 'express';
 import Anthropic from '@anthropic-ai/sdk';
-import { buildStaticSystemBlock, buildRetrievedBlock } from './systemPrompt.ts';
-import { searchPrecedents } from './precedentSearch.ts';
+import { buildStaticSystemBlock, buildRetrievedBlock } from './systemPrompt.js';
+import { searchPrecedents } from './precedentSearch.js';
 
 const PORT = Number(process.env.PORT ?? 3001);
 const MODEL = 'claude-sonnet-4-6';

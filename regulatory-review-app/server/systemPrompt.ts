@@ -1,9 +1,9 @@
-import { precedentRules, type PrecedentRule } from '../src/data/precedentRules.ts';
+import { precedentRules, type PrecedentRule } from '../src/data/precedentRules.js';
 import {
   legislationLinks,
   historicallyApprovedBenchmarks,
   outOfScopeNote,
-} from '../src/data/knowledgeBase.ts';
+} from '../src/data/knowledgeBase.js';
 
 const STATIC_PROMPT_HEADER = `You are a regulatory knowledge assistant for auto insurance underwriting rule review in Ontario, working within the Financial Services Regulatory Authority (FSRA) evaluation framework. You help both regulatory analysts and insurance company submitters understand the evaluation criteria for proposed decline rules.
 
